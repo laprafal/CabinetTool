@@ -1,4 +1,17 @@
 <header class="topbar"><div class="brand"><span class="logo">CT</span><div><strong>CabinetTool</strong><small>2.0 · prototyp</small></div></div><div class="topactions"><span class="status"><i></i> Lokalny projekt</span><button class="secondary" (click)="export()" [disabled]="issues.length>0">Eksport JSON</button><button class="primary" (click)="save()" [disabled]="issues.length>0||!group">Zapisz mebel</button></div></header>
+@if(result;as r){
+<main class="result-page"><div class="result-head"><div><div class="crumb">{{r.cabinet.room?.name}} / {{r.cabinet.group?.name}}</div><h1>{{r.cabinet.name}}</h1><p class="hint">Wynik generatora · zapisany model referencyjny · kontrakt {{r.schemaVersion}}</p></div><div class="result-actions"><button class="secondary" (click)="closeResult()">← Wróć do edycji</button><button class="primary" (click)="export()">Pobierz dokładnie ten JSON</button></div></div>
+<div class="result-stats"><div><small>Gabaryty (mm)</small><strong>{{r.cabinet.configuration.dimensions.widthMm}} × {{r.cabinet.configuration.dimensions.heightMm}} × {{r.cabinet.configuration.dimensions.depthMm}}</strong></div><div><small>Bryły 3D</small><strong>{{r.cabinet.representations.visual3d.length}}</strong></div><div><small>Fronty</small><strong>{{r.cabinet.configuration.fronts.length}}</strong></div><div><small>Widoki 2D</small><strong>{{r.cabinet.representations.technical2d.length}}</strong></div></div>
+<nav class="tabs result-tabs"><button [class.active]="resultTab==='model'" (click)="resultTab='model'">Model 3D</button><button [class.active]="resultTab==='drawings'" (click)="resultTab='drawings'">Rysunki techniczne</button><button [class.active]="resultTab==='parts'" (click)="resultTab='parts'">Elementy</button><button [class.active]="resultTab==='json'" (click)="resultTab='json'">JSON</button></nav>
+@switch(resultTab){
+@case('model'){<cabinet-model [cabinet]="r.cabinet"></cabinet-model>}
+@case('drawings'){<div class="result-drawings">@for(v of r.cabinet.representations.technical2d;track v.id){<article><h2>{{v.kind==='plan'?'Rzut z góry':v.kind==='front'?'Widok frontowy':'Wnętrze'}}</h2><svg [attr.viewBox]="resultViewBox(v.kind)" role="img" [attr.aria-label]="v.kind">@for(l of v.segments;track l.id){<line [attr.x1]="l.startMm[0]" [attr.y1]="resultHeight(v.kind)-l.startMm[1]" [attr.x2]="l.endMm[0]" [attr.y2]="resultHeight(v.kind)-l.endMm[1]" [attr.stroke]="l.role==='opening'?'#6a7685':'#26333d'" [attr.stroke-dasharray]="l.role==='opening'?'4 3':null" [attr.stroke-width]="l.role==='outline'?1.5:1" vector-effect="non-scaling-stroke"/>}</svg><p class="hint">{{v.segments.length}} odcinków z JSON · jednostki mm</p></article>}</div>}
+@case('parts'){<div class="result-table"><table><thead><tr><th>Element / rola</th><th>Wymiary X × Y × Z (mm)</th><th>Położenie X / Y / Z (mm)</th><th>Materiał</th></tr></thead><tbody>@for(b of r.cabinet.representations.visual3d;track b.id){<tr><td><strong>{{b.id}}</strong><small>{{b.role}}</small></td><td>{{formatMm(b.sizeMm[0])}} × {{formatMm(b.sizeMm[1])}} × {{formatMm(b.sizeMm[2])}}</td><td>{{formatMm(b.originMm[0])}} / {{formatMm(b.originMm[1])}} / {{formatMm(b.originMm[2])}}</td><td><span class="swatch" [style.background]="resultMaterial(b.materialId)?.color"></span>{{resultMaterial(b.materialId)?.name}}</td></tr>}</tbody></table></div><p class="hint">Lista brył generatora, nie gotowa lista rozkroju.</p>}
+@case('json'){<pre class="result-json">{{resultJson}}</pre>}
+}
+<p class="result-disclaimer">Model i rysunki korzystają z jednego zapisanego komunikatu. SketchUp jeszcze nie jest podłączony. Weryfikacja zgodności wizualnej nastąpi przy integracji.</p>
+</main>
+}@else{
 <div class="workspace">
 <aside class="sidebar">
  <div class="sidehead"><span>PROJEKT</span><button class="mini" title="Dodaj pomieszczenie" (click)="openModal('room')">＋</button></div>
@@ -32,7 +45,7 @@
  @if(storageError){<div class="error">{{storageError}}</div>}
  <footer class="editor-footer"><button class="secondary" (click)="saveDefaults()" [disabled]="issues.length>0||!group">Ustaw jako domyślne grupy</button>@if(furnitureId){<button class="danger" (click)="deleteFurniture()">Usuń mebel</button>}</footer>
 </main>
-<aside class="preview"><div class="preview-head"><div><h2>Podgląd</h2><small>Wymiary w mm</small></div><span class="type">1:1 · model</span></div>
+<aside class="preview"><div class="preview-head"><div><h2>Podgląd</h2><small>Wymiary w mm</small></div><span class="type">Jednostki: mm</span></div>
  <nav class="view-tabs"><button [class.active]="view==='visual'" (click)="view='visual'">Kolorystyka</button><button [class.active]="view==='front'" (click)="view='front'">Techniczny</button><button [class.active]="view==='plan'" (click)="view='plan'">Rzut</button><button [class.active]="view==='interior'" (click)="view='interior'">Wnętrze</button></nav>
  @if(command;as c){<div class="drawing"><svg [attr.viewBox]="viewBox" role="img" aria-label="Podgląd mebla">
  @if(view==='visual'){
@@ -49,4 +62,5 @@
  <p class="preview-note">Podgląd kolorystyczny 2D; pełna izometria 3D w kolejnym etapie.</p>
 </aside>
 </div>
+}
 @if(modal){<div class="overlay" (click)="modal=null"><div class="modal" (click)="$event.stopPropagation()"><h2>{{modal==='room'?'Nowe pomieszczenie':modal==='group'?'Nowa grupa':'Stwórz na podstawie…'}}</h2><label>Nazwa<input [(ngModel)]="modalName" (keydown.enter)="submitModal()"></label>@if(modal==='room'){<label>Na podstawie<select [(ngModel)]="sourceRoomId"><option value="">Puste pomieszczenie</option>@for(r of rooms;track r.id){<option [value]="r.id">{{r.name}}</option>}</select></label><label class="check"><input type="checkbox" [(ngModel)]="copyFurniture" [disabled]="!sourceRoomId"> Skopiuj również meble</label><p class="hint">Grupy i ich ustawienia są kopiowane niezależnie.</p>}@if(modal==='copy'){<label>Wzorzec mebla<select [(ngModel)]="sourceFurnitureId">@for(f of allFurniture;track f.id){<option [value]="f.id">{{f.label}}</option>}</select></label><p class="hint">Kopia trafi do aktywnej grupy.</p>}<div class="modal-actions"><button class="secondary" (click)="modal=null">Anuluj</button><button class="primary" [disabled]="!modalName.trim()||modal==='copy'&&!sourceFurnitureId" (click)="submitModal()">Utwórz</button></div></div></div>}
