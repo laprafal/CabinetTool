@@ -10,6 +10,7 @@ function initial():Room[]{const g=newGroup('Zabudowa dolna');g.furniture.push(ne
 @Component({selector:'cabinet-app',standalone:true,imports:[FormsModule],templateUrl:'./app.html'})
 export class App {
  rooms:Room[]=initial();roomId='';groupId='';furnitureId='';draft: Furniture=newFurniture('Nowa szafka',defaults());
+ baseline='';
  section:'body'|'fronts'|'interior'|'finish'='body'; view:ViewMode='visual';selectedFrontId='';notice=''; storageError='';
  modal:'room'|'group'|'copy'|null=null; modalName=''; sourceRoomId='';copyFurniture=false; sourceFurnitureId='';
  readonly layouts: {value:Layout;label:string}[]=[{value:'none',label:'Bez frontu'},{value:'single',label:'Jedne drzwi'},{value:'double',label:'Dwoje drzwi'},{value:'drawers',label:'Szuflady'},{value:'mixed',label:'Szuflada + drzwi'}];
@@ -24,17 +25,17 @@ export class App {
  get selectedFront(){return this.currentChoices.find(f=>f.id===this.selectedFrontId)??this.currentChoices[0];}
  get allFurniture(){return this.rooms.flatMap(r=>r.groups.flatMap(g=>g.furniture.map(f=>({id:f.id,label:r.name+' / '+g.name+' / '+f.name,f}))));}
  get currentGroupItems(){return this.group?.furniture??[];}
- get dirty(){const old=this.group?.furniture.find(f=>f.id===this.furnitureId);return old?JSON.stringify(old)!==JSON.stringify(this.draft):true;}
+ get dirty(){return JSON.stringify(this.draft)!==this.baseline;}
  persist(){try{localStorage.setItem(key,JSON.stringify(this.rooms));this.storageError='';}catch{this.storageError='Zapis lokalny niedostępny. Wyeksportuj dane przed zamknięciem.';}}
- canLeave(){return !this.furnitureId||!this.dirty||confirm('Odrzucić niezapisane zmiany?');}
+ canLeave(){return !this.baseline||!this.dirty||confirm('Odrzucić niezapisane zmiany?');}
  selectRoom(roomId:string){if(!this.canLeave())return;this.roomId=roomId;const g=this.room?.groups[0];this.loadGroup(g?.id??'');}
  selectGroup(groupId:string){if(!this.canLeave())return;this.loadGroup(groupId);}
  loadGroup(groupId:string){this.groupId=groupId;const f=this.group?.furniture[0];f?this.loadFurniture(f):this.fresh();}
  selectFurniture(f:Furniture){if(this.canLeave())this.loadFurniture(f);}
- loadFurniture(f:Furniture){this.furnitureId=f.id;this.draft=clone(f);this.selectedFrontId='';this.notice='';}
- fresh(){this.furnitureId='';this.draft=newFurniture('Szafka '+String((this.group?.furniture.length??0)+1).padStart(2,'0'),this.group?.defaults??defaults());this.selectedFrontId='';this.notice='';}
+ loadFurniture(f:Furniture){this.furnitureId=f.id;this.draft=clone(f);this.baseline=JSON.stringify(this.draft);this.selectedFrontId='';this.notice='';}
+ fresh(){this.furnitureId='';this.draft=newFurniture('Szafka '+String((this.group?.furniture.length??0)+1).padStart(2,'0'),this.group?.defaults??defaults());this.baseline=JSON.stringify(this.draft);this.selectedFrontId='';this.notice='';}
  addFurniture(){if(this.canLeave())this.fresh();}
- save(){if(!this.group||this.issues.length)return;this.draft.name=this.draft.name.trim();const index=this.group.furniture.findIndex(f=>f.id===this.draft.id);if(index>=0)this.group.furniture[index]=clone(this.draft);else this.group.furniture.push(clone(this.draft));this.furnitureId=this.draft.id;this.persist();this.notice='Zapisano mebel.';}
+ save(){if(!this.group||this.issues.length)return;this.draft.name=this.draft.name.trim();const index=this.group.furniture.findIndex(f=>f.id===this.draft.id);if(index>=0)this.group.furniture[index]=clone(this.draft);else this.group.furniture.push(clone(this.draft));this.furnitureId=this.draft.id;this.baseline=JSON.stringify(this.draft);this.persist();this.notice='Zapisano mebel.';}
  saveDefaults(){if(!this.group||this.issues.length)return;this.group.defaults=clone(this.s);this.persist();this.notice='Ustawienia zapisano jako domyślne grupy. Istniejące meble pozostają bez zmian.';}
  deleteFurniture(){if(!this.group||!this.furnitureId||!confirm('Usunąć ten mebel?'))return;this.group.furniture=this.group.furniture.filter(f=>f.id!==this.furnitureId);this.persist();this.fresh();}
  setFrontLayout(layout:Layout){this.s.layout=layout;this.selectedFrontId='';}
