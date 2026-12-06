@@ -1,0 +1,11 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const Ajv=require('ajv/dist/2020').default;
+const schema=require('../../contracts/cabinet-command.schema.json');
+const {defaults,calculate,errors,clone}=require('../.test-build/cabinet.js');
+const validate=new Ajv({strict:false}).compile(schema);
+test('all supported layouts conform to contract',()=>{for(const layout of ['none','single','double','drawers','mixed']){const s={...defaults(),layout};const c=calculate('Test',s);assert.ok(validate(c),JSON.stringify(validate.errors));for(const b of c.cabinet.representations.visual3d){assert.ok(b.sizeMm.every(n=>n>0));assert.ok(b.originMm.every((n,i)=>n>=0&&n+b.sizeMm[i]<=c.cabinet.bounds.maxMm[i]+1e-8));}}});
+test('technical elevation has one door division',()=>{const c=calculate('Test',defaults());const v=c.cabinet.representations.technical2d.find(v=>v.kind==='front');assert.equal(v.segments.filter(s=>s.id==='door-split').length,1);});
+test('invalid dimensions rejected',()=>{const s={...defaults(),width:20};assert.ok(errors(s).length);assert.throws(()=>calculate('Bad',s));});
+test('asymmetric first drawer measured from top',()=>{const s={...defaults(),layout:'drawers',firstDrawer:150};const c=calculate('Test',s);assert.equal(c.cabinet.configuration.fronts[0].rectMm.height,150);assert.equal(c.cabinet.configuration.fronts[0].rectMm.z+150,698);});
+test('copy is independent',()=>{const a=defaults(),b=clone(a);b.width=900;assert.equal(a.width,600);});
