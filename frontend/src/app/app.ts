@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { CabinetModel } from './cabinet-model';
 import { FormsModule } from '@angular/forms';
 import { calculate, clone, defaults, errors, frontChoices, type Furniture, type Group, type Room, type Settings, type FrontChoice, type Layout, type Opening } from '../core/cabinet';
 type ViewMode='front'|'plan'|'interior'|'visual';
@@ -7,10 +8,20 @@ const id=()=>crypto.randomUUID?.()??Math.random().toString(36).slice(2)+Date.now
 const newFurniture=(name:string,settings:Settings):Furniture=>({id:id(),name,settings:clone(settings)});
 const newGroup=(name:string,s=defaults()):Group=>({id:id(),name,defaults:clone(s),furniture:[]});
 function initial():Room[]{const g=newGroup('Zabudowa dolna');g.furniture.push(newFurniture('Szafka 01',g.defaults));return [{id:id(),name:'Kuchnia',groups:[g]},{id:id(),name:'Sypialnia',groups:[newGroup('Meble')]}];}
-@Component({selector:'cabinet-app',standalone:true,imports:[FormsModule],templateUrl:'./app.html'})
+@Component({selector:'cabinet-app',standalone:true,imports:[FormsModule,CabinetModel],templateUrl:'./app.html'})
 export class App {
  rooms:Room[]=initial();roomId='';groupId='';furnitureId='';draft: Furniture=newFurniture('Nowa szafka',defaults());
  baseline='';
+ result:ReturnType<typeof calculate>|null=null;
+ resultTab:'model'|'drawings'|'parts'|'json'='model';
+ get resultJson(){return this.result?JSON.stringify(this.result,null,2):'';}
+ showResult(){const c=this.command;if(!c)return;this.result=clone(c);this.resultTab='model';}
+ resultViewBox(kind:string){const d=this.result?.cabinet.configuration.dimensions;if(!d)return '0 0 1 1';const w=d.widthMm,h=kind==='plan'?d.depthMm:d.heightMm,p=Math.max(w,h)*.08;return [-p,-p,w+2*p,h+2*p].join(' ');}
+ resultHeight(kind:string){const d=this.result?.cabinet.configuration.dimensions;return d?(kind==='plan'?d.depthMm:d.heightMm):0;}
+ formatMm(n:number){return Number(n.toFixed(2)).toString();}
+ resultMaterial(id:string){return this.result?.cabinet.materials.find(m=>m.id===id);}
+ closeResult(){this.result=null;}
+
  section:'body'|'fronts'|'interior'|'finish'='body'; view:ViewMode='visual';selectedFrontId='';notice=''; storageError='';
  modal:'room'|'group'|'copy'|null=null; modalName=''; sourceRoomId='';copyFurniture=false; sourceFurnitureId='';
  readonly layouts: {value:Layout;label:string}[]=[{value:'none',label:'Bez frontu'},{value:'single',label:'Jedne drzwi'},{value:'double',label:'Dwoje drzwi'},{value:'drawers',label:'Szuflady'},{value:'mixed',label:'Szuflada + drzwi'}];
@@ -35,7 +46,7 @@ export class App {
  loadFurniture(f:Furniture){this.furnitureId=f.id;this.draft=clone(f);this.baseline=JSON.stringify(this.draft);this.selectedFrontId='';this.notice='';}
  fresh(){this.furnitureId='';this.draft=newFurniture('Szafka '+String((this.group?.furniture.length??0)+1).padStart(2,'0'),this.group?.defaults??defaults());this.baseline=JSON.stringify(this.draft);this.selectedFrontId='';this.notice='';}
  addFurniture(){if(this.canLeave())this.fresh();}
- save(){if(!this.group||this.issues.length)return;this.draft.name=this.draft.name.trim();const index=this.group.furniture.findIndex(f=>f.id===this.draft.id);if(index>=0)this.group.furniture[index]=clone(this.draft);else this.group.furniture.push(clone(this.draft));this.furnitureId=this.draft.id;this.baseline=JSON.stringify(this.draft);this.persist();this.notice='Zapisano mebel.';}
+ save(){if(!this.group||this.issues.length)return;this.draft.name=this.draft.name.trim();const index=this.group.furniture.findIndex(f=>f.id===this.draft.id);if(index>=0)this.group.furniture[index]=clone(this.draft);else this.group.furniture.push(clone(this.draft));this.furnitureId=this.draft.id;this.baseline=JSON.stringify(this.draft);this.persist();this.notice='Zapisano mebel.';this.showResult();}
  saveDefaults(){if(!this.group||this.issues.length)return;this.group.defaults=clone(this.s);this.persist();this.notice='Ustawienia zapisano jako domyślne grupy. Istniejące meble pozostają bez zmian.';}
  deleteFurniture(){if(!this.group||!this.furnitureId||!confirm('Usunąć ten mebel?'))return;this.group.furniture=this.group.furniture.filter(f=>f.id!==this.furnitureId);this.persist();this.fresh();}
  setFrontLayout(layout:Layout){this.s.layout=layout;this.selectedFrontId='';}
@@ -48,7 +59,7 @@ export class App {
   else if(this.modal==='copy'&&this.group){const source=this.allFurniture.find(f=>f.id===this.sourceFurnitureId)?.f;if(!source)return;const f=newFurniture(name,source.settings);this.group.furniture.push(f);this.loadFurniture(f);}
   this.modal=null;this.persist();
  }
- export(){const c=this.command;if(!c)return;const blob=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=this.draft.name.replace(/[^\p{L}\p{N}_-]+/gu,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);this.notice='Wyeksportowano polecenie JSON do SketchUp.';}
+ export(){const c=this.result??this.command;if(!c)return;const blob=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=c.cabinet.name.replace(/[^\p{L}\p{N}_-]+/gu,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);this.notice='Wyeksportowano polecenie JSON do SketchUp.';}
  visualY(z:number,h:number){return this.s.height-z-h;}
  get viewWidth(){return Math.max(this.s.width||1,1);}
  get viewHeight(){return this.view==='plan'?Math.max(this.s.depth||1,1):Math.max(this.s.height||1,1);}
