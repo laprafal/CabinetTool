@@ -33,7 +33,7 @@
  <footer class="editor-footer"><button class="secondary" (click)="saveDefaults()" [disabled]="issues.length>0||!group">Ustaw jako domyślne grupy</button>@if(furnitureId){<button class="danger" (click)="deleteFurniture()">Usuń mebel</button>}</footer>
 </main>
 <aside class="preview"><div class="preview-head"><div><h2>Podgląd</h2><small>Wymiary w mm</small></div><span class="type">1:1 · model</span></div>
- <nav class="view-tabs"><button [class.active]="view==='visual'" (click)="view='visual'">Front 3D*</button><button [class.active]="view==='front'" (click)="view='front'">Techniczny</button><button [class.active]="view==='plan'" (click)="view='plan'">Rzut</button><button [class.active]="view==='interior'" (click)="view='interior'">Wnętrze</button></nav>
+ <nav class="view-tabs"><button [class.active]="view==='visual'" (click)="view='visual'">Kolorystyka</button><button [class.active]="view==='front'" (click)="view='front'">Techniczny</button><button [class.active]="view==='plan'" (click)="view='plan'">Rzut</button><button [class.active]="view==='interior'" (click)="view='interior'">Wnętrze</button></nav>
  @if(command;as c){<div class="drawing"><svg [attr.viewBox]="viewBox" role="img" aria-label="Podgląd mebla">
  @if(view==='visual'){
  <rect x="0" y="0" [attr.width]="s.width" [attr.height]="s.height" [attr.fill]="s.bodyColor" stroke="#766b5f" vector-effect="non-scaling-stroke"/>
@@ -46,7 +46,7 @@
  <div class="summary"><span>Korpus</span><b>{{s.height-s.bottom-s.topPlinth}} mm</b><span>Elementy 3D</span><b>{{c.cabinet.representations.visual3d.length}}</b><span>Fronty</span><b>{{c.cabinet.configuration.fronts.length}}</b><span>Rysunki techniczne</span><b>{{c.cabinet.representations.technical2d.length}}</b></div>
  <p class="valid">✓ Konfiguracja poprawna</p>
  }@else{<div class="drawing empty">Popraw parametry, aby zobaczyć podgląd.</div>}
- <p class="preview-note">* Podgląd kolorystyczny 2D; pełna izometria 3D w kolejnym etapie.</p>
+ <p class="preview-note">Podgląd kolorystyczny 2D; pełna izometria 3D w kolejnym etapie.</p>
 </aside>
 </div>
 @if(modal){<div class="overlay" (click)="modal=null"><div class="modal" (click)="$event.stopPropagation()"><h2>{{modal==='room'?'Nowe pomieszczenie':modal==='group'?'Nowa grupa':'Stwórz na podstawie…'}}</h2><label>Nazwa<input [(ngModel)]="modalName" (keydown.enter)="submitModal()"></label>@if(modal==='room'){<label>Na podstawie<select [(ngModel)]="sourceRoomId"><option value="">Puste pomieszczenie</option>@for(r of rooms;track r.id){<option [value]="r.id">{{r.name}}</option>}</select></label><label class="check"><input type="checkbox" [(ngModel)]="copyFurniture" [disabled]="!sourceRoomId"> Skopiuj również meble</label><p class="hint">Grupy i ich ustawienia są kopiowane niezależnie.</p>}@if(modal==='copy'){<label>Wzorzec mebla<select [(ngModel)]="sourceFurnitureId">@for(f of allFurniture;track f.id){<option [value]="f.id">{{f.label}}</option>}</select></label><p class="hint">Kopia trafi do aktywnej grupy.</p>}<div class="modal-actions"><button class="secondary" (click)="modal=null">Anuluj</button><button class="primary" [disabled]="!modalName.trim()||modal==='copy'&&!sourceFurnitureId" (click)="submitModal()">Utwórz</button></div></div></div>}
