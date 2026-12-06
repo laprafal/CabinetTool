@@ -1,0 +1,466 @@
+{
+  "schemaVersion": "1.0.0",
+  "operation": "create",
+  "cabinet": {
+    "name": "Szafka 01",
+    "type": "base",
+    "room": {
+      "id": "room-kitchen",
+      "name": "Kuchnia"
+    },
+    "group": {
+      "id": "group-base",
+      "name": "Zabudowa dolna"
+    },
+    "units": "mm",
+    "configuration": {
+      "dimensions": {
+        "widthMm": 600,
+        "heightMm": 800,
+        "depthMm": 560
+      },
+      "construction": {
+        "panelThicknessMm": 18,
+        "backThicknessMm": 3,
+        "top": "full"
+      },
+      "fronts": [
+        {
+          "id": "front-left",
+          "rectMm": {
+            "x": 2,
+            "z": 102,
+            "width": 297,
+            "height": 696
+          },
+          "kind": "door",
+          "opening": "left",
+          "style": "flat",
+          "thicknessMm": 18,
+          "materialId": "front",
+          "handleId": "none"
+        },
+        {
+          "id": "front-right",
+          "rectMm": {
+            "x": 301,
+            "z": 102,
+            "width": 297,
+            "height": 696
+          },
+          "kind": "door",
+          "opening": "right",
+          "style": "flat",
+          "thicknessMm": 18,
+          "materialId": "front",
+          "handleId": "none"
+        }
+      ],
+      "frontGapMm": 2,
+      "interior": {
+        "kind": "shelves",
+        "count": 1
+      },
+      "finish": {
+        "plinthBottom": {
+          "heightMm": 100,
+          "recessMm": 50
+        },
+        "plinthTop": {
+          "heightMm": 0,
+          "recessMm": 0
+        },
+        "blendLeft": {
+          "widthMm": 0
+        },
+        "blendRight": {
+          "widthMm": 0
+        }
+      }
+    },
+    "materials": [
+      {
+        "id": "body",
+        "name": "Korpus",
+        "color": "#F0EDE7"
+      },
+      {
+        "id": "front",
+        "name": "Kaszmir",
+        "color": "#C8BBAA"
+      }
+    ],
+    "bounds": {
+      "minMm": [
+        0,
+        0,
+        0
+      ],
+      "maxMm": [
+        600,
+        560,
+        800
+      ]
+    },
+    "representations": {
+      "visual3d": [
+        {
+          "id": "bottom",
+          "role": "body.bottom",
+          "materialId": "body",
+          "kind": "box",
+          "originMm": [
+            0,
+            18,
+            100
+          ],
+          "sizeMm": [
+            600,
+            539,
+            18
+          ]
+        },
+        {
+          "id": "left",
+          "role": "body.side.left",
+          "materialId": "body",
+          "kind": "box",
+          "originMm": [
+            0,
+            18,
+            118
+          ],
+          "sizeMm": [
+            18,
+            539,
+            682
+          ]
+        },
+        {
+          "id": "right",
+          "role": "body.side.right",
+          "materialId": "body",
+          "kind": "box",
+          "originMm": [
+            582,
+            18,
+            118
+          ],
+          "sizeMm": [
+            18,
+            539,
+            682
+          ]
+        },
+        {
+          "id": "top",
+          "role": "body.top",
+          "materialId": "body",
+          "kind": "box",
+          "originMm": [
+            18,
+            18,
+            782
+          ],
+          "sizeMm": [
+            564,
+            539,
+            18
+          ]
+        },
+        {
+          "id": "back",
+          "role": "body.back",
+          "materialId": "body",
+          "kind": "box",
+          "originMm": [
+            0,
+            557,
+            100
+          ],
+          "sizeMm": [
+            600,
+            3,
+            700
+          ]
+        },
+        {
+          "id": "shelf-1",
+          "role": "interior.shelf",
+          "materialId": "body",
+          "kind": "box",
+          "originMm": [
+            18,
+            18,
+            441
+          ],
+          "sizeMm": [
+            564,
+            539,
+            18
+          ]
+        },
+        {
+          "id": "plinth-bottom",
+          "role": "finish.plinth.bottom",
+          "materialId": "body",
+          "kind": "box",
+          "originMm": [
+            0,
+            50,
+            0
+          ],
+          "sizeMm": [
+            600,
+            18,
+            100
+          ]
+        },
+        {
+          "id": "front-left",
+          "role": "front.leaf",
+          "materialId": "front",
+          "kind": "box",
+          "originMm": [
+            2,
+            0,
+            102
+          ],
+          "sizeMm": [
+            297,
+            18,
+            696
+          ]
+        },
+        {
+          "id": "front-right",
+          "role": "front.leaf",
+          "materialId": "front",
+          "kind": "box",
+          "originMm": [
+            301,
+            0,
+            102
+          ],
+          "sizeMm": [
+            297,
+            18,
+            696
+          ]
+        }
+      ],
+      "technical2d": [
+        {
+          "id": "plan",
+          "kind": "plan",
+          "originMm": [
+            0,
+            0,
+            800
+          ],
+          "uAxis": [
+            1,
+            0,
+            0
+          ],
+          "vAxis": [
+            0,
+            1,
+            0
+          ],
+          "segments": [
+            {
+              "id": "outline-bottom",
+              "role": "outline",
+              "startMm": [
+                0,
+                0
+              ],
+              "endMm": [
+                600,
+                0
+              ]
+            },
+            {
+              "id": "outline-right",
+              "role": "outline",
+              "startMm": [
+                600,
+                0
+              ],
+              "endMm": [
+                600,
+                560
+              ]
+            },
+            {
+              "id": "outline-top",
+              "role": "outline",
+              "startMm": [
+                600,
+                560
+              ],
+              "endMm": [
+                0,
+                560
+              ]
+            },
+            {
+              "id": "outline-left",
+              "role": "outline",
+              "startMm": [
+                0,
+                560
+              ],
+              "endMm": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "front",
+          "kind": "front",
+          "originMm": [
+            0,
+            0,
+            0
+          ],
+          "uAxis": [
+            1,
+            0,
+            0
+          ],
+          "vAxis": [
+            0,
+            0,
+            1
+          ],
+          "segments": [
+            {
+              "id": "outline-bottom",
+              "role": "outline",
+              "startMm": [
+                0,
+                0
+              ],
+              "endMm": [
+                600,
+                0
+              ]
+            },
+            {
+              "id": "outline-right",
+              "role": "outline",
+              "startMm": [
+                600,
+                0
+              ],
+              "endMm": [
+                600,
+                800
+              ]
+            },
+            {
+              "id": "outline-top",
+              "role": "outline",
+              "startMm": [
+                600,
+                800
+              ],
+              "endMm": [
+                0,
+                800
+              ]
+            },
+            {
+              "id": "outline-left",
+              "role": "outline",
+              "startMm": [
+                0,
+                800
+              ],
+              "endMm": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "plinth",
+              "role": "division",
+              "startMm": [
+                0,
+                100
+              ],
+              "endMm": [
+                600,
+                100
+              ]
+            },
+            {
+              "id": "door-division",
+              "role": "division",
+              "startMm": [
+                300,
+                100
+              ],
+              "endMm": [
+                300,
+                800
+              ]
+            },
+            {
+              "id": "left-opening-1",
+              "role": "opening",
+              "startMm": [
+                0,
+                100
+              ],
+              "endMm": [
+                300,
+                450
+              ]
+            },
+            {
+              "id": "left-opening-2",
+              "role": "opening",
+              "startMm": [
+                300,
+                450
+              ],
+              "endMm": [
+                0,
+                800
+              ]
+            },
+            {
+              "id": "right-opening-1",
+              "role": "opening",
+              "startMm": [
+                600,
+                100
+              ],
+              "endMm": [
+                300,
+                450
+              ]
+            },
+            {
+              "id": "right-opening-2",
+              "role": "opening",
+              "startMm": [
+                300,
+                450
+              ],
+              "endMm": [
+                600,
+                800
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
