@@ -1,0 +1,587 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CabinetTool – kontrakt Frontend → SketchUp, wersja 1 (projekt)",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "operation": {
+      "enum": [
+        "create",
+        "update"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "entityToken": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "entityToken"
+      ],
+      "additionalProperties": false
+    },
+    "cabinet": {
+      "$ref": "#/$defs/cabinet"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "operation",
+    "cabinet"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "update"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "target"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "target"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "size3": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "dimensions": {
+      "type": "object",
+      "properties": {
+        "widthMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heightMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depthMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "widthMm",
+        "heightMm",
+        "depthMm"
+      ],
+      "additionalProperties": false
+    },
+    "association": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "front": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rectMm": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "x",
+            "z",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "kind": {
+          "enum": [
+            "door",
+            "drawer",
+            "fixed"
+          ]
+        },
+        "opening": {
+          "enum": [
+            "left",
+            "right",
+            "up",
+            "down",
+            "pull-out",
+            "none"
+          ]
+        },
+        "style": {
+          "enum": [
+            "flat",
+            "frame",
+            "lamella"
+          ]
+        },
+        "thicknessMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "materialId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "handleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "styleParameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "rectMm",
+        "kind",
+        "opening",
+        "style",
+        "thicknessMm",
+        "materialId",
+        "handleId"
+      ],
+      "additionalProperties": false
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "dimensions": {
+          "$ref": "#/$defs/dimensions"
+        },
+        "construction": {
+          "type": "object",
+          "properties": {
+            "panelThicknessMm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "backThicknessMm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "top": {
+              "enum": [
+                "full",
+                "connectors"
+              ]
+            },
+            "connectorWidthMm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "panelThicknessMm",
+            "backThicknessMm",
+            "top"
+          ],
+          "additionalProperties": false
+        },
+        "fronts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/front"
+          },
+          "minItems": 0
+        },
+        "frontGapMm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "interior": {
+          "type": "object"
+        },
+        "finish": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "dimensions",
+        "construction",
+        "fronts",
+        "frontGapMm",
+        "interior",
+        "finish"
+      ],
+      "additionalProperties": true
+    },
+    "box": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "materialId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "box"
+        },
+        "originMm": {
+          "$ref": "#/$defs/vec3"
+        },
+        "sizeMm": {
+          "$ref": "#/$defs/size3"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "materialId",
+        "kind",
+        "originMm",
+        "sizeMm"
+      ],
+      "additionalProperties": false
+    },
+    "extrusion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "materialId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "extrusion"
+        },
+        "profileMm": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vec3"
+          },
+          "minItems": 3
+        },
+        "vectorMm": {
+          "$ref": "#/$defs/vec3"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "materialId",
+        "kind",
+        "profileMm",
+        "vectorMm"
+      ],
+      "additionalProperties": false
+    },
+    "segment3d": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "segment"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startMm": {
+          "$ref": "#/$defs/vec3"
+        },
+        "endMm": {
+          "$ref": "#/$defs/vec3"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "role",
+        "startMm",
+        "endMm"
+      ],
+      "additionalProperties": false
+    },
+    "primitive": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/box"
+        },
+        {
+          "$ref": "#/$defs/extrusion"
+        },
+        {
+          "$ref": "#/$defs/segment3d"
+        }
+      ]
+    },
+    "segment2d": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "outline",
+            "division",
+            "opening",
+            "detail"
+          ]
+        },
+        "startMm": {
+          "$ref": "#/$defs/vec2"
+        },
+        "endMm": {
+          "$ref": "#/$defs/vec2"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "startMm",
+        "endMm"
+      ],
+      "additionalProperties": false
+    },
+    "view": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "plan",
+            "front",
+            "side",
+            "interior",
+            "section"
+          ]
+        },
+        "originMm": {
+          "$ref": "#/$defs/vec3"
+        },
+        "uAxis": {
+          "$ref": "#/$defs/vec3"
+        },
+        "vAxis": {
+          "$ref": "#/$defs/vec3"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/segment2d"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "originMm",
+        "uAxis",
+        "vAxis",
+        "segments"
+      ],
+      "additionalProperties": false
+    },
+    "bounds": {
+      "type": "object",
+      "properties": {
+        "minMm": {
+          "$ref": "#/$defs/vec3"
+        },
+        "maxMm": {
+          "$ref": "#/$defs/vec3"
+        }
+      },
+      "required": [
+        "minMm",
+        "maxMm"
+      ],
+      "additionalProperties": false
+    },
+    "cabinet": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "base",
+            "wall",
+            "wardrobe",
+            "corner",
+            "tall"
+          ]
+        },
+        "room": {
+          "$ref": "#/$defs/association"
+        },
+        "group": {
+          "$ref": "#/$defs/association"
+        },
+        "units": {
+          "const": "mm"
+        },
+        "configuration": {
+          "$ref": "#/$defs/configuration"
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/material"
+          },
+          "minItems": 0
+        },
+        "bounds": {
+          "$ref": "#/$defs/bounds"
+        },
+        "representations": {
+          "type": "object",
+          "properties": {
+            "visual3d": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/primitive"
+              },
+              "minItems": 1
+            },
+            "technical2d": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/view"
+              },
+              "minItems": 1
+            },
+            "technical3d": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/primitive"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "visual3d",
+            "technical2d"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "units",
+        "configuration",
+        "materials",
+        "bounds",
+        "representations"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
